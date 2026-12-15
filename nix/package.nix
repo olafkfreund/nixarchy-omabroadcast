@@ -53,6 +53,12 @@ stdenv.mkDerivation {
     ffmpeg-omabroadcast
   ];
 
+  # Newer Qt adds QList::append overloads, so a braced list no longer picks one; name the element type.
+  postPatch = ''
+    substituteInPlace src/core/production.cpp \
+      --replace-fail 'c.scenes.append({id, name, {}});' 'c.scenes.append(Scene{id, name, {}});'
+  '';
+
   dontUseQmakeConfigure = true;
 
   # Subshells keep the phase in the source root. Mirrors bin/build without its
